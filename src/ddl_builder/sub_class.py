@@ -186,18 +186,18 @@ class Column(column_dict):
         if not self.nullable:
             clause = sql.SQL("{} NOT NULL").format(clause)
         return clause
-    def column_comment(
-        self, table: str | None = None, schema: str | None = None
-    ) -> sql.Composed:
+
+    def column_comment(self, table: str | None = None, schema: str | None = None) -> sql.Composed:
         if table is None or schema is None:
             raise ValueError("Adding a column comment requires both the table and schema names.")
         clause = sql.SQL("COMMENT ON COLUMN {}.{}.{} IS {}").format(
-                        sql.Identifier(schema),
-                        sql.Identifier(table),
-                        sql.Identifier(self.name),
-                        sql.SQL(cast(LiteralString, val=pg_type(self.comment))),
-                    )
+            sql.Identifier(schema),
+            sql.Identifier(table),
+            sql.Identifier(self.name),
+            sql.Literal(self.comment),
+        )
         return clause
+
 
 class Index(index_dict):
     """Index - Inherits from data_model class `index_dict`."""
@@ -205,14 +205,14 @@ class Index(index_dict):
     def index_clause(self, table: str | None = None, schema: str | None = None) -> sql.Composed:
         if table is None or schema is None:
             raise ValueError("An index statement requires a defined table and schema.")
-        if self.type is None:
-            self.type = 'btree'
+
+        index_type = self.type or "btree"
         clause: Composed = sql.SQL("CREATE INDEX {} ON {}.{} USING {} ({})").format(
             sql.Identifier(self.name),
             sql.Identifier(schema),
             sql.Identifier(table),
-            sql.Identifier(self.type),
-            sql.SQL(", ").join(sql.Identifier(i) for i in self.columns)
+            sql.SQL(cast(LiteralString, index_type)),
+            sql.SQL(", ").join(sql.Identifier(i) for i in self.columns),
         )
         return clause
 
@@ -268,12 +268,14 @@ class Schema(schema_dict):
     def schema_clause(self) -> sql.Composed:
         clause: Composed = sql.SQL("CREATE SCHEMA {}").format(sql.Identifier(self.name))
         return clause + sql.SQL(";")
+
     def schema_comment(self) -> sql.Composed:
         clause = sql.SQL("COMMENT ON SCHEMA {} IS {}").format(
-                        sql.Identifier(self.name),
-                        sql.SQL(cast(LiteralString, val=pg_type(self.comment))),
-                    )
+            sql.Identifier(self.name),
+            sql.Literal(self.comment),
+        )
         return clause
+
 
 class D3Database(DDL_Dict):
     schemas: list[Schema] = []

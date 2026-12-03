@@ -21,25 +21,29 @@ def build_statements(db: D3Database) -> list[sql.Composable]:
     # Then we have to add each schema:
     for schema in db.schemas:
         statements.append(schema.schema_clause())
+        statements.append(schema.schema_comment())
 
     # Then we add the tables, and after we declare each table, we add the comments:
     for schema in db.schemas:
         for table in schema.tables:
             statements.append(table.table_clause(schema.name))
             statements.append(table.table_comments(schema.name))
+            for column in table.columns:
+                statements.append(column.column_comment(table=table.name, schema=schema.name))
             for constraint in table.constraints:
                 # We can add all the constraints, but not foreign keys, because the
                 # dependent table may not exist yet.
                 if constraint.type != ConstraintType.foreign_key:
                     statements.append(constraint.constraint_comments(schema.name, table.name))
 
-    # All of the indexes are added as `Alter Table` statements so we should be able to add them okay
+    # All of the indexes are added as `CREATE INDEX` statements so we should be able to add them,
+    # since they're tied to the schema directly.
     # I'm adding them before the foreign keys, but I'm not actually sure it matters.
     for schema in db.schemas:
         for table in schema.tables:
             for index in table.indexes:
-                statements.append(index.index_clause())
-                statements.append(index.index_comments(schema.name))
+                statements.append(index.index_clause(schema=schema.name, table=table.name))
+                statements.append(index.index_comments(schema=schema.name))
 
     # After all the tables are actually created, loop back and add the foreign keys:
     for schema in db.schemas:
