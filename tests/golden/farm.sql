@@ -2,7 +2,11 @@ CREATE EXTENSION IF NOT EXISTS "btree_gist";
 
 CREATE SCHEMA "buildings";
 
+COMMENT ON SCHEMA "buildings" IS 'Buildings on the farm.';
+
 CREATE SCHEMA "herd";
+
+COMMENT ON SCHEMA "herd" IS 'The animals.';
 
 CREATE TABLE "buildings"."barns"(
 	"barnid" uuid NOT NULL,
@@ -15,6 +19,14 @@ CREATE TABLE "buildings"."barns"(
 	);
 
 COMMENT ON TABLE "buildings"."barns" IS 'One row per barn.';
+
+COMMENT ON COLUMN "buildings"."barns"."barnid" IS 'Barn identifier.';
+
+COMMENT ON COLUMN "buildings"."barns"."barnname" IS 'The barn''s name, unique on the farm.';
+
+COMMENT ON COLUMN "buildings"."barns"."capacity" IS 'How many cows the barn holds.';
+
+COMMENT ON COLUMN "buildings"."barns"."built" IS 'When the barn was built.';
 
 COMMENT ON CONSTRAINT "barns_pk" ON "buildings"."barns" IS 'Barns are identified by barnid.';
 
@@ -29,6 +41,10 @@ CREATE TABLE "buildings"."pens"(
 	);
 
 COMMENT ON TABLE "buildings"."pens" IS 'Pens inside a barn.';
+
+COMMENT ON COLUMN "buildings"."pens"."barnid" IS 'The barn the pen is in.';
+
+COMMENT ON COLUMN "buildings"."pens"."penid" IS 'Pen number within the barn.';
 
 COMMENT ON CONSTRAINT "pens_pk" ON "buildings"."pens" IS 'A pen is identified by its barn and its number.';
 
@@ -48,6 +64,22 @@ CREATE TABLE "herd"."cows"(
 
 COMMENT ON TABLE "herd"."cows" IS 'One row per cow.';
 
+COMMENT ON COLUMN "herd"."cows"."cowid" IS 'Cow identifier.';
+
+COMMENT ON COLUMN "herd"."cows"."eartag" IS 'Ear tag; at most one cow without a tag.';
+
+COMMENT ON COLUMN "herd"."cows"."born" IS 'Date and time of birth.';
+
+COMMENT ON COLUMN "herd"."cows"."damid" IS 'The cow''s mother, if she is in the herd.';
+
+COMMENT ON COLUMN "herd"."cows"."barnid" IS 'Current barn.';
+
+COMMENT ON COLUMN "herd"."cows"."penid" IS 'Current pen.';
+
+COMMENT ON COLUMN "herd"."cows"."nicknames" IS 'Names the staff use.';
+
+COMMENT ON COLUMN "herd"."cows"."extra" IS 'Anything else.';
+
 COMMENT ON CONSTRAINT "cows_pk" ON "herd"."cows" IS 'Cows are identified by cowid.';
 
 COMMENT ON CONSTRAINT "cows_eartag_unique" ON "herd"."cows" IS 'Ear tags are unique, and only one cow can lack one.';
@@ -66,15 +98,25 @@ CREATE TABLE "herd"."pen_stays"(
 
 COMMENT ON TABLE "herd"."pen_stays" IS 'Which pen a cow was in, and when.';
 
+COMMENT ON COLUMN "herd"."pen_stays"."cowid" IS 'The cow.';
+
+COMMENT ON COLUMN "herd"."pen_stays"."barnid" IS 'The barn.';
+
+COMMENT ON COLUMN "herd"."pen_stays"."penid" IS 'The pen.';
+
+COMMENT ON COLUMN "herd"."pen_stays"."arrived" IS 'Start of the stay.';
+
+COMMENT ON COLUMN "herd"."pen_stays"."departed" IS 'End of the stay; empty while the cow is still there.';
+
 COMMENT ON CONSTRAINT "pen_stays_pk" ON "herd"."pen_stays" IS 'One stay per cow per start time.';
 
 COMMENT ON CONSTRAINT "pen_stays_no_overlap" ON "herd"."pen_stays" IS 'A cow can''t be in two pens at once.';
 
-CREATE INDEX pens_penid_idx ON buildings.pens (penid);
+CREATE INDEX "pens_penid_idx" ON "buildings"."pens" USING btree ("penid");
 
 COMMENT ON INDEX "buildings"."pens_penid_idx" IS 'Look up pens by number across barns.';
 
-CREATE INDEX cows_born_idx ON herd.cows (born);
+CREATE INDEX "cows_born_idx" ON "herd"."cows" USING btree ("born");
 
 COMMENT ON INDEX "herd"."cows_born_idx" IS 'Find cows by age.';
 
