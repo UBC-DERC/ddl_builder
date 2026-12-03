@@ -21,10 +21,6 @@ def test_golden_farm(tmp_path):
     dlb.main(
         [
             str(MODEL),
-            "--output",
-            str(tmp_path / "output.yaml"),
-            "--docs",
-            str(tmp_path / "docs"),
             "--sql",
             str(output),
         ]
