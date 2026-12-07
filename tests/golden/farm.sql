@@ -9,9 +9,9 @@ CREATE SCHEMA "herd";
 COMMENT ON SCHEMA "herd" IS 'The animals.';
 
 CREATE TABLE "buildings"."barns"(
-	"barnid" uuid NOT NULL,
+	"barnid" uuid DEFAULT uuidv7() NOT NULL,
 	"barnname" text NOT NULL,
-	"capacity" integer NOT NULL,
+	"capacity" integer DEFAULT 0 NOT NULL,
 	"built" date,
 	CONSTRAINT "barns_pk" PRIMARY KEY ("barnid"),
 	CONSTRAINT "barns_name_unique" UNIQUE ("barnname"),
@@ -49,7 +49,7 @@ COMMENT ON COLUMN "buildings"."pens"."penid" IS 'Pen number within the barn.';
 COMMENT ON CONSTRAINT "pens_pk" ON "buildings"."pens" IS 'A pen is identified by its barn and its number.';
 
 CREATE TABLE "herd"."cows"(
-	"cowid" uuid NOT NULL,
+	"cowid" uuid DEFAULT uuidv7() NOT NULL,
 	"eartag" character(8),
 	"born" timestamp with time zone NOT NULL,
 	"damid" uuid,

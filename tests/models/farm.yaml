@@ -36,7 +36,7 @@ database:
             - name: barnid
               type: uuid
               nullable: false
-              default: gen_random_uuid()
+              default: uuidv7()
               comment: Barn identifier.
             - name: barnname
               type: text
@@ -107,7 +107,7 @@ database:
             - name: cowid
               type: uuid
               nullable: false
-              default: gen_random_uuid()
+              default: uuidv7()
               comment: Cow identifier.
             - name: eartag
               type: char(8)

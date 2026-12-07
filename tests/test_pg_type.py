@@ -135,15 +135,15 @@ def test_non_string_input_is_rejected():
 def test_override_adds_new_type(tmp_path, monkeypatch):
     # An extension type is unknown by default...
     with pytest.raises(ValueError):
-        pg_type("geometry")
+        pg_type("geebleskeeble")
 
     override = tmp_path / "pg_types.yaml"
-    override.write_text("geometry: []\n")
+    override.write_text("geebleskeeble: []\n")
     monkeypatch.setenv(OVERRIDE_ENV_VAR, str(override))
     pg_type_mod._lookup.cache_clear()
 
     # ...and accepted once declared in the project override.
-    assert pg_type("geometry") == "geometry"
+    assert pg_type("geebleskeeble") == "geebleskeeble"
 
 
 def test_override_appends_alias_to_builtin(tmp_path, monkeypatch):
@@ -157,7 +157,7 @@ def test_override_appends_alias_to_builtin(tmp_path, monkeypatch):
     assert pg_type("int8") == "bigint"
 
 
-def test_comment_only_override_is_a_noop(tmp_path, monkeypatch):
+def test_comment_only_override_is_a_nope(tmp_path, monkeypatch):
     override = tmp_path / "pg_types.yaml"
     override.write_text("# only comments here\n")
     monkeypatch.setenv(OVERRIDE_ENV_VAR, str(override))
@@ -165,4 +165,4 @@ def test_comment_only_override_is_a_noop(tmp_path, monkeypatch):
 
     assert pg_type("integer") == "integer"
     with pytest.raises(ValueError):
-        pg_type("geometry")
+        pg_type("geoskeele")

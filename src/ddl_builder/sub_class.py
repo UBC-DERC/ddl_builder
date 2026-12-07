@@ -183,6 +183,9 @@ class Column(column_dict):
             clause = sql.SQL("{0} {1}").format(
                 sql.Identifier(self.name), sql.SQL(cast(typ=LiteralString, val=pg_type(self.type)))
             )
+        if self.default is not None:
+            clause = sql.SQL("{} DEFAULT {}").format(
+                clause, sql.SQL(cast(LiteralString, self.default)))
         if not self.nullable:
             clause = sql.SQL("{} NOT NULL").format(clause)
         return clause
