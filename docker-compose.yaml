@@ -1,5 +1,7 @@
 services:
   postgres:
+    # Note that there is no timescale pg18 database yet.
+    # Default values using uuidv7() may not work.
     image: timescale/timescaledb:latest-pg17
     restart: unless-stopped
     environment:
